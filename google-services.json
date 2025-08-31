@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "2680923195",
+    "project_id": "quotio-66bcd",
+    "storage_bucket": "quotio-66bcd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:2680923195:android:08f460c78e7918c1f4281e",
+        "android_client_info": {
+          "package_name": "com.example.quotio_projectt"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "2680923195-pcquk7i50bg76hm4jkujcde18satd231.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUbJoS376MfW016jKiF5QrsPqazFPgH7k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "2680923195-pcquk7i50bg76hm4jkujcde18satd231.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "2680923195-it3ue372rmn2f2sk7o7bsq48eatt2coc.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.quotioProjectt"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

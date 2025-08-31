@@ -1,0 +1,36 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // PDF Documents - require authentication and organization access
+    match /organizations/{organizationId}/quotes/{quoteId}/pdf/{filename} {
+      allow read, write: if request.auth != null 
+        && request.auth.token.organizationId == organizationId;
+    }
+    
+    // Templates - require authentication and organization access
+    match /organizations/{organizationId}/templates/{templateId}/{filename} {
+      allow read, write: if request.auth != null 
+        && request.auth.token.organizationId == organizationId;
+    }
+    
+    // User avatars - require authentication
+    match /users/{userId}/avatar/{filename} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Organization logos - require authentication and organization access
+    match /organizations/{organizationId}/logo/{filename} {
+      allow read: if request.auth != null 
+        && request.auth.token.organizationId == organizationId;
+      allow write: if request.auth != null 
+        && request.auth.token.organizationId == organizationId
+        && request.auth.token.role in ['admin', 'owner'];
+    }
+    
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

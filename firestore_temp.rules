@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can only access their own user document
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Temporary more permissive organization rules for initial setup
+    match /organizations/{orgId} {
+      // Allow reading for organization owner and members
+      allow read: if request.auth != null && 
+        (resource.data.ownerId == request.auth.uid || 
+         request.auth.uid in resource.data.get('members', []));
+      
+      // Allow creation for ANY authenticated user (temporary fix)
+      allow create: if request.auth != null;
+      
+      // Allow updates for owners and admins
+      allow update: if request.auth != null && 
+        (resource.data.ownerId == request.auth.uid ||
+         (request.auth.uid in resource.data.get('members', []) && 
+          request.auth.uid in resource.data.get('admins', [])));
+      
+      // Allow deletion for owners only
+      allow delete: if request.auth != null && 
+        resource.data.ownerId == request.auth.uid;
+        
+      // Nested collections within organizations
+      match /{subcollection=**} {
+        allow read, write: if request.auth != null && 
+          (get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerId == request.auth.uid ||
+           request.auth.uid in get(/databases/$(database)/documents/organizations/$(orgId)).data.get('members', []));
+      }
+    }
+    
+    // Templates - organization members can read/write
+    match /templates/{templateId} {
+      allow read, write: if request.auth != null && 
+        isOrgMember(resource.data.organizationId);
+      
+      match /items/{itemId} {
+        allow read, write: if request.auth != null && 
+          isOrgMember(get(/databases/$(database)/documents/templates/$(templateId)).data.organizationId);
+      }
+    }
+    
+    // Category Groups - organization members can read/write
+    match /categoryGroups/{groupId} {
+      allow read, write: if request.auth != null && 
+        isOrgMember(resource.data.organizationId);
+    }
+    
+    // Clients - organization members can read/write
+    match /clients/{clientId} {
+      allow read, write: if request.auth != null && 
+        isOrgMember(resource.data.organizationId);
+    }
+    
+    // Client Quotes - organization members can read/write, clients can read their own
+    match /clientQuotes/{quoteId} {
+      allow read: if request.auth != null && 
+        (isOrgMember(resource.data.organizationId) || 
+         request.auth.token.email in resource.data.clientEmails);
+      allow write: if request.auth != null && 
+        isOrgMember(resource.data.organizationId);
+    }
+    
+    // Themes - organization members can read/write
+    match /themes/{themeId} {
+      allow read, write: if request.auth != null && 
+        isOrgMember(resource.data.organizationId);
+    }
+    
+    // Analytics - organization members can read
+    match /analytics/{doc=**} {
+      allow read: if request.auth != null && 
+        isOrgMember(resource.data.organizationId);
+    }
+    
+    // Helper function to check organization membership
+    function isOrgMember(orgId) {
+      return exists(/databases/$(database)/documents/organizations/$(orgId)) &&
+        (get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerId == request.auth.uid ||
+         request.auth.uid in get(/databases/$(database)/documents/organizations/$(orgId)).data.get('members', []));
+    }
+    
+    // Helper function to check if user is verified
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+  }
+}
